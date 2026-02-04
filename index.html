@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d4ff00">
+
+<script>
+  // Registra o Service Worker para permitir instalação
+  if('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyWorkout Pro</title>
+    <style>
+        :root {
+            --primary: #d4ff00; /* Verde limão esportivo */
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 { text-align: center; color: var(--primary); }
+
+        .form-group {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background: #2a2a2a;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        .workout-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .delete-btn {
+            background: #ff4444;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏋️ MyWorkout</h1>
+
+    <div class="form-group">
+        <h3>Novo Treino</h3>
+        <input type="text" id="workoutName" placeholder="Ex: Treino A - Costas">
+        <button onclick="addWorkout()">Criar Treino</button>
+    </div>
+
+    <div id="workoutList"></div>
+</div>
+
+<script>
+    let workouts = JSON.parse(localStorage.getItem('myWorkouts')) || [];
+
+    function addWorkout() {
+        const nameInput = document.getElementById('workoutName');
+        if (!nameInput.value) return alert("Digite um nome para o treino!");
+
+        const newWorkout = {
+            id: Date.now(),
+            name: nameInput.value,
+            exercises: []
+        };
+
+        workouts.push(newWorkout);
+        saveAndRender();
+        nameInput.value = "";
+    }
+
+    function addExercise(workoutId) {
+        const exName = prompt("Nome do exercício:");
+        const exSets = prompt("Séries x Repetições (ex: 3x12):");
+
+        if (exName && exSets) {
+            const workout = workouts.find(w => w.id === workoutId);
+            workout.exercises.push({ name: exName, reps: exSets });
+            saveAndRender();
+        }
+    }
+
+    function deleteWorkout(id) {
+        workouts = workouts.filter(w => w.id !== id);
+        saveAndRender();
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('myWorkouts', JSON.stringify(workouts));
+        render();
+    }
+
+    function render() {
+        const list = document.getElementById('workoutList');
+        list.innerHTML = "";
+
+        workouts.forEach(workout => {
+            const card = document.createElement('div');
+            card.className = 'workout-card';
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0">${workout.name}</h3>
+                    <button class="delete-btn" onclick="deleteWorkout(${workout.id})">Remover</button>
+                </div>
+                <div id="exercises-${workout.id}">
+                    ${workout.exercises.map(ex => `
+                        <div class="exercise-item">
+                            <span>${ex.name}</span>
+                            <strong>${ex.reps}</strong>
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="addExercise(${workout.id})" style="margin-top:10px; background:#444; color:white;">
+                    + Adicionar Exercício
+                </button>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    // Inicializar app
+    render();
+</script>
+
+</body>
+</html>

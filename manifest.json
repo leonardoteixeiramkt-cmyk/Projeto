@@ -1,0 +1,15 @@
+{
+  "name": "MyWorkout Pro",
+  "short_name": "MyWorkout",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#d4ff00",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/843/843260.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
